@@ -7,7 +7,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Fotos aus der Mediathek wählen.</string>
 	<key>NFCReaderUsageDescription</key>
-	<string>Zum Anmelden mit der Rosenweg-Karte.</string>
+	<string>Zum Anmelden mit der Rosenweg-Karte, zum Lesen von Karten und zum Beschreiben leerer Chips.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

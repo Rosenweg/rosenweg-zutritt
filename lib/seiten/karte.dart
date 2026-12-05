@@ -31,10 +31,8 @@ class _KarteSeiteState extends State<KarteSeite> {
   /// Eben hingehaltener leerer Chip: beschrieben oder nicht.
   ({String uid, bool gut})? _chip;
 
-  /// Android beschreibt beim Lesen leere Chips; sonst der Leser der Plattform.
-  late final Kartenleser? _leser =
-      widget.leser ??
-      (RosenwegPlattform.istAndroid ? ChipLeser(_beiChip) : null);
+  /// Beschreibt beim Lesen leere Chips.
+  late final Kartenleser? _leser = widget.leser ?? chipLeser(_beiChip);
 
   void _beiChip(String uid, bool gut) {
     if (mounted) setState(() => _chip = (uid: uid, gut: gut));
