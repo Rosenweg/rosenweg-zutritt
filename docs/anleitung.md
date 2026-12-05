@@ -32,6 +32,10 @@ legen (oder „Nummer eintippen“). Die App zeigt Inhaber, Inventarnummer und S
   sie bleibt im Bestand.
 - **Aus dem Bestand löschen** (nur freie Karten): defekt oder verloren.
 
+**Leere NFC-Chips** (z. B. NTAG213, nur mit dem Android-Handy): einfach hinhalten. Die App schreibt die Adresse
+der Webseite darauf; wer den Chip später mit dem Handy antippt, kommt auf www.rosenweg4303.ch. Chips mit Inhalt
+und Rosenweg-Karten bleiben unverändert.
+
 ### Personen
 
 Alle Benutzer in UniFi Access, mit Suche und den Filtern „Ohne Karte“ und

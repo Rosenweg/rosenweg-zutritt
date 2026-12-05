@@ -2,10 +2,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 import 'package:rosenweg_zutritt/app.dart';
 import 'package:rosenweg_zutritt/attrappe.dart';
+import 'package:rosenweg_zutritt/chip_leser.dart';
 import 'package:rosenweg_zutritt/daten.dart';
 import 'package:rosenweg_zutritt/seiten/anlernen.dart';
 import 'package:rosenweg_zutritt/zutritt_api.dart';
@@ -44,6 +46,46 @@ void main() {
     expect(find.byKey(const Key('entziehen')), findsOneWidget);
     expect(find.byKey(const Key('zuordnen')), findsNothing);
     expect(find.byKey(const Key('loeschen')), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Leerer NFC-Chip am Handy: wird mit der Webseite beschrieben, die Meldung steht da', (t) async {
+    final m = t.binding.defaultBinaryMessenger;
+    const methoden = MethodChannel('ch.rosenweg4303.basis');
+    Object? adresse;
+    late MockStreamHandlerEventSink senke;
+    m.setMockMethodCallHandler(methoden, (c) async => c.method == 'nfcStand' ? 'an' : null);
+    m.setMockStreamHandler(ChipLeser.kanal, MockStreamHandler.inline(onListen: (a, s) {
+      adresse = a;
+      senke = s;
+    }));
+    addTearDown(() {
+      m.setMockMethodCallHandler(methoden, null);
+      m.setMockStreamHandler(ChipLeser.kanal, null);
+    });
+    t.view.physicalSize = const Size(412, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final s = RosenwegSitzung(appAngaben, transport: Attrappe(gruppen: const ['technik']));
+    await s.starten();
+    await t.pumpWidget(RosenwegRahmen(sitzung: s, inhalt: (_) => Haupt(sitzung: s)));
+    await t.pumpAndSettle();
+    expect(adresse, 'https://www.rosenweg4303.ch/');
+
+    senke.success({'chip': 'fehler', 'uid': '04AABBCC'});
+    senke.success('04AABBCC');
+    await t.pumpAndSettle();
+    expect(find.textContaining('liess sich nicht beschreiben'), findsOneWidget);
+
+    senke.success({'chip': 'beschrieben', 'uid': '04AABBCC'});
+    senke.success('04AABBCC');
+    await t.pumpAndSettle();
+    expect(find.textContaining('Leerer Chip beschrieben'), findsOneWidget);
+
+    senke.success('04A1B2C3D4E5F6'); // eine normale Karte danach: keine Chip-Meldung mehr
+    await t.pumpAndSettle();
+    expect(find.textContaining('Leerer Chip'), findsNothing);
+    expect(find.text('Erika Muster'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 

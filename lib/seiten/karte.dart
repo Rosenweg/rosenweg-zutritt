@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
+import '../chip_leser.dart';
 import '../daten.dart';
 import '../zutritt_api.dart';
 
@@ -26,6 +27,18 @@ class _KarteSeiteState extends State<KarteSeite> {
   ({String text, bool gut})? _meldung;
   List<Person>? _personen;
   List<OffeneBestaetigung> _offen = const [];
+
+  /// Eben hingehaltener leerer Chip: beschrieben oder nicht.
+  ({String uid, bool gut})? _chip;
+
+  /// Android beschreibt beim Lesen leere Chips; sonst der Leser der Plattform.
+  late final Kartenleser? _leser =
+      widget.leser ??
+      (RosenwegPlattform.istAndroid ? ChipLeser(_beiChip) : null);
+
+  void _beiChip(String uid, bool gut) {
+    if (mounted) setState(() => _chip = (uid: uid, gut: gut));
+  }
 
   @override
   void initState() {
@@ -187,7 +200,7 @@ class _KarteSeiteState extends State<KarteSeite> {
       const SizedBox(height: 8),
       KartenleserBereich(
         key: const Key('leser'),
-        leser: widget.leser,
+        leser: _leser,
         aktiv: !_laeuft,
         beiKarte: _nachschlagen,
       ),
@@ -206,6 +219,7 @@ class _KarteSeiteState extends State<KarteSeite> {
       was: _was,
       fehler: _fehler,
       meldung: _meldung,
+      chip: _chip != null && _chip!.uid == _uid ? _chip!.gut : null,
       laeuft: _laeuft,
       zuordnen: _zuordnen,
       entziehen: _entziehen,
@@ -229,6 +243,7 @@ class _Ergebnis extends StatelessWidget {
     required this.was,
     required this.fehler,
     required this.meldung,
+    required this.chip,
     required this.laeuft,
     required this.zuordnen,
     required this.entziehen,
@@ -240,6 +255,9 @@ class _Ergebnis extends StatelessWidget {
   final String? was;
   final Object? fehler;
   final ({String text, bool gut})? meldung;
+
+  /// Leerer Chip: true = beschrieben, false = ging nicht, null = keiner.
+  final bool? chip;
   final bool laeuft;
   final VoidCallback zuordnen;
   final VoidCallback entziehen;
@@ -252,6 +270,15 @@ class _Ergebnis extends StatelessWidget {
     final f = Theme.of(context).colorScheme;
     final k = karte;
     final teile = <Widget>[
+      if (chip != null) ...[
+        Hinweis(
+          chip!
+              ? 'Leerer Chip beschrieben: Er öffnet jetzt www.rosenweg4303.ch.'
+              : 'Der leere Chip liess sich nicht beschreiben. Bitte nochmals hinhalten und kurz still halten.',
+          art: chip! ? HinweisArt.gut : HinweisArt.warnung,
+        ),
+        const SizedBox(height: 12),
+      ],
       if (meldung != null) ...[
         Hinweis(meldung!.text, art: meldung!.gut ? HinweisArt.gut : HinweisArt.warnung),
         const SizedBox(height: 12),
