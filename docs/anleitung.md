@@ -68,6 +68,14 @@ Oben umschalten:
 - **Karten**: Kartenprotokoll der letzten 30 Tage (zugeordnet, entzogen,
   gelöscht, Anmeldungen, Admin mit Karte, Bestätigungen).
 
+### Tür-Alarm
+
+Steht eine Tür länger als 5 Minuten offen oder ist ein Tür-Hub länger als 10 Minuten nicht
+erreichbar, kommt eine Benachrichtigung („Tür offen: …“, „Tür-Hub nicht erreichbar: …“) – auf
+Android sofort (Google FCM, sonst eigene Verbindung zum Rosenweg; spätestens nach 15 Minuten),
+auch bei geschlossener App. Ist die Tür wieder zu bzw. der Hub wieder da, verschwindet sie.
+Türen ohne Türkontakt melden nie „offen“.
+
 ### Anmeldungen
 
 Karten-, QR- und Handy-Anmeldungen der Rosenweg-Apps aller Personen. Antippen:

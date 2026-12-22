@@ -16,6 +16,9 @@ class Attrappe implements Transport {
   /// Gruppen der angemeldeten Person (Tests: ohne Technik = keine Berechtigung).
   final List<String> gruppen;
 
+  /// Tuer-Alarme, die gerade gelten (GET /api/access/alarme).
+  final List<Map<String, Object?>> alarme = [];
+
   /// Alle Anfragen in der Reihenfolge (fuer Tests).
   final anfragen = <({String methode, String pfad, Object? koerper})>[];
 
@@ -166,6 +169,8 @@ class Attrappe implements Transport {
         return (status: 200, json: {'code': 'SUCCESS'});
       case 'GET /api/access/policies':
         return (status: 200, json: {'policies': _regeln});
+      case 'GET /api/access/alarme':
+        return (status: 200, json: {'alarme': alarme});
       case 'GET /api/access/doors':
         return (status: 200, json: {'doors': _tueren});
       case 'GET /api/access/visitors':
