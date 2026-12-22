@@ -21,8 +21,12 @@ import 'protokoll.dart';
 ///  * Anmeldungen: Karten-, QR- und Handy-Anmeldungen der Apps aller
 ///    Personen, einzeln oder je Person abmelden
 class Haupt extends StatefulWidget {
-  const Haupt({super.key, required this.sitzung, this.leser});
+  const Haupt({super.key, required this.sitzung, this.leser, this.hintergrund});
   final RosenwegSitzung sitzung;
+
+  /// Abfrage im Hintergrund beim System anmelden (main.dart); null = nicht
+  /// (Attrappe, Tests).
+  final Future<void> Function()? hintergrund;
 
   /// Fuer Tests und Bildschirmfotos; sonst der Leser der Plattform (NFC, PC/SC).
   final Kartenleser? leser;
@@ -39,6 +43,38 @@ class _HauptState extends State<Haupt> {
     super.initState();
     // nach dem ersten Bau (laden meldet sofort "laedt")
     WidgetsBinding.instance.addPostFrameCallback((_) => widget.sitzung.rechte.laden().ignore());
+    if (widget.hintergrund != null) widget.sitzung.rechte.addListener(_benachrichtigungen);
+  }
+
+  bool _eingerichtet = false;
+  void Function()? _abmeldenAbmelden;
+
+  /// Sobald der Zugang feststeht (Technik, Praesident): Benachrichtigungen fuer
+  /// Tuer-Alarme einrichten, Abfrage im Hintergrund anmelden, beim ersten Mal
+  /// um Erlaubnis fragen. Ohne Zugang nichts.
+  Future<void> _benachrichtigungen() async {
+    final s = widget.sitzung;
+    if (_eingerichtet || !mounted || widget.hintergrund == null || s.rechte.stand?.alles != true) return;
+    _eingerichtet = true;
+    try {
+      _abmeldenAbmelden = s.vorAbmelden(() => HintergrundAbfrage.abmelden(s.app));
+      await Benachrichtigung.einrichten(s.app);
+      await widget.hintergrund?.call();
+      final sp = await AppSpeicher.app();
+      if (await sp.lesen('erlaubnis-gefragt') != true) {
+        await sp.schreiben('erlaubnis-gefragt', true);
+        await Benachrichtigung.erlaubnisFragen();
+      }
+    } catch (e) {
+      Protokoll.schreiben('Benachrichtigungen', e);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.hintergrund != null) widget.sitzung.rechte.removeListener(_benachrichtigungen);
+    _abmeldenAbmelden?.call();
+    super.dispose();
   }
 
   @override
