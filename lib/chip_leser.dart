@@ -61,7 +61,7 @@ class IosChipLeser extends IosKartenleser implements Typ2Zugriff {
 
   @override
   Future<String?> einmalLesen() async {
-    final k = await kanal.invokeMapMethod<String, Object?>('auflegen', 'Halte die Karte oder den Chip oben an die Rückseite des iPhones.');
+    final k = await kanal.invokeMapMethod<String, Object?>('auflegen', 'Halten Sie die Karte oder den Chip oben an die Rückseite des iPhones.');
     final uid = k?['uid'] as String?;
     if (uid == null) return null;
     var e = ChipErgebnis.unberuehrt;

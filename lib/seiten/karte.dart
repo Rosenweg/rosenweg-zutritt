@@ -186,13 +186,13 @@ class _KarteSeiteState extends State<KarteSeite> {
       if (_offen.isNotEmpty)
         Hinweis(
           _offen.length == 1
-              ? 'Wartet auf deine Bestätigung per E-Mail: ${_offen.first.text}.'
-              : '${_offen.length} Aktionen warten auf deine Bestätigung per E-Mail.',
+              ? 'Wartet auf Ihre Bestätigung per E-Mail: ${_offen.first.text}.'
+              : '${_offen.length} Aktionen warten auf Ihre Bestätigung per E-Mail.',
           art: HinweisArt.warnung,
         ),
       if (mitKarte)
-        const Hinweis('Mit der Karte angemeldet: Jede Änderung wird protokolliert, und du bekommst eine Quittung per E-Mail. '
-            'Heikle Aktionen laufen erst, wenn du sie in der E-Mail bestätigst.'),
+        const Hinweis('Mit der Karte angemeldet: Jede Änderung wird protokolliert, und Sie bekommen eine Quittung per E-Mail. '
+            'Heikle Aktionen laufen erst, wenn Sie sie in der E-Mail bestätigen.'),
     ];
     final leser = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 8),
