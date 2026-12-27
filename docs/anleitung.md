@@ -86,7 +86,7 @@ verloren).
 
 Die Karte gilt wie ein Schlüssel: alles geht. Jede Änderung steht im
 Kartenprotokoll und kommt als Quittung per E-Mail. Heikle Aktionen laufen erst,
-wenn du sie in der E-Mail bestätigst – die App sagt dann „Bestätigung per E-Mail
+wenn Sie sie in der E-Mail bestätigen – die App sagt dann „Bestätigung per E-Mail
 nötig“.
 
 ### Rosenweg Karten

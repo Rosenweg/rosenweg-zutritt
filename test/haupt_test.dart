@@ -135,7 +135,7 @@ void main() {
         'id': 'kb_1',
         'email': 'm…@example.org',
         'ablauf': '2026-11-27T18:15:00Z',
-        'hinweis': 'Bitte bestätige in der E-Mail, die wir dir an m…@example.org geschickt haben. Der Link gilt 15 Minuten.',
+        'hinweis': 'Bitte bestätigen Sie in der E-Mail, die wir Ihnen an m…@example.org geschickt haben. Der Link gilt 15 Minuten.',
       },
     );
     await t.tap(find.byKey(const Key('entziehen')));
